@@ -1,0 +1,48 @@
+# Real-money executor: a SEPARATE compose project. The normal deploy (deploy.ps1 / remote-deploy.sh) never builds,
+# starts or stops it. The owner runs it by hand over SSH, following docs/LIVE_RUNBOOK.md:
+#
+#   sudo sh /opt/trading-ai/deploy/live/install.sh     # once (safe to repeat): folders, database login, build, check
+#   sudo sh /opt/trading-ai/deploy/live/live.sh up     # start; see live.sh for the other commands
+#
+# On the small server (SQLite) live.sh adds docker-compose.live.sqlite.yml.
+#
+# Phase 1 build: shadow only. It has no broker connection and holds no keys.
+name: trading-live
+
+services:
+  live:
+    build:
+      context: ../..
+    image: trading-ai-live:${LIVE_IMAGE_TAG:?set LIVE_IMAGE_TAG to the commit you are building}
+    command: ["trading-ai-live", "run"]
+    restart: unless-stopped
+    user: "10002:10002"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Not the main .env: only LIVE_DATABASE_URL (the restricted trading_live login) lives in this root-owned file.
+    env_file: /etc/trading-ai/live/live.env
+    # A small box: the executor is killed before the app if memory runs out, and never grows past this.
+    mem_limit: 192m
+    memswap_limit: 192m
+    oom_score_adj: 300
+    pids_limit: 128
+    environment:
+      MALLOC_ARENA_MAX: "2"
+      LIVE_IMAGE_COMMIT: ${LIVE_IMAGE_TAG}
+      LIVE_LIMITS_PATH: /etc/trading-ai/live/live_limits.yaml
+      LIVE_SECRETS_DIR: /etc/trading-ai/live/secrets
+      LIVE_JOURNAL_PATH: /var/lib/trading-ai-live/journal.db
+    volumes:
+      - /etc/trading-ai/live:/etc/trading-ai/live:ro
+      - /var/lib/trading-ai-live:/var/lib/trading-ai-live
+    networks: [main]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+networks:
+  main:
+    external: true
+    name: trading-ai_default

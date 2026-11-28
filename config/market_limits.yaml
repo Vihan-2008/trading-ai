@@ -1,0 +1,51 @@
+# HARD LIMITS (v2, added 2026-11-13 at the owner's request): markets beyond allowed_symbols, and
+# investing-mode ceilings. Same rules as risk_limits.yaml: read only by the risk engine, never written
+# by the app, mounted read-only in Docker; edit by hand and restart. Its SHA-256 is combined with
+# risk_limits.yaml into the hash recorded on every decision. Kept in its own file so that
+# risk_limits.yaml stays byte-identical and older images can still be rolled back to.
+#
+# An instrument is eligible if it is in risk_limits.yaml allowed_symbols, OR its market is enabled
+# with all_liquid: true and it passes that market's floors (measured by the data services).
+markets:
+  crypto:                        # Kraken USD spot pairs (public data)
+    enabled: true
+    all_liquid: true
+    min_daily_value: 1000000     # USD traded in the last 24h
+    max_spread_pct: 0.005
+    lab_short:                   # (added 2026-11-23, owner request) paper shorts ONLY for Strategy Lab pair
+      enabled: true              # findings that passed the gate, in lab:crypto; the desk stays long-only
+      max_short_exposure_pct: 0.30  # all Lab shorts, of the lab book's equity
+      max_short_position_pct: 0.25  # one symbol held short, of the lab book's equity
+      borrow_bps_per_year: 4400  # same borrow cost the Lab and the replay test with
+      open_fee_bps: 2
+  us:                            # US-listed stocks/ETFs (Tiingo end-of-day + IEX quotes)
+    enabled: true
+    all_liquid: true
+    min_daily_value: 20000000    # USD, 20-session average traded value
+    min_price: 5
+    max_spread_pct: 0.003
+  in:                            # NSE equities (official daily bhavcopy, end of day only)
+    enabled: true
+    all_liquid: true
+    min_daily_value: 500000000   # INR traded value on the latest session (50 crore)
+    min_price: 50
+    trading_allowed: false       # no unattended intraday feed: investing only
+
+investing:                       # ceilings for investing books (user settings must stay below)
+  max_order_notional_usd: 5000
+  max_order_notional_inr: 400000
+  max_asset_weight: 0.6          # of the investing book's equity
+  max_orders_per_day: 40
+  min_order_notional_inr: 1000
+# The trading limits in risk_limits.yaml are in USD and apply to USD trading books.
+
+order_limits:                    # (added 2026-11-13, owner request: limits must scale with the account)
+  mode: relative                 # relative = scale with each book's value; fixed = the $ values above/in risk_limits.yaml
+  min_order:                     # venue minimums, market currency (Kraken costmin $0.50; US fractional $1; NSE = 1 share)
+    crypto: 0.5
+    us: 1.0
+    in: 0.0
+  trading_max_order_pct: 0.25    # one trading order <= 25% of that book's equity
+  investing_max_order_pct: 0.5   # one investing order <= 50% of that book's equity
+  absolute_max_order_usd: null   # optional extra cap for very large books
+  absolute_max_order_inr: null

@@ -1,0 +1,19 @@
+# Kraken spot TAKER fee tiers used for SIMULATED market fills. Dated: 2026-11-09.
+# Tier is chosen from simulated trailing 30-day spot volume in USD. A tier applies from its minimum (inclusive).
+# Verification status (2026-11-09):
+#   tier1 taker 0.80% and maker 0.40%: VERIFIED against https://www.kraken.com/pro/fees (Tier 1, $0+).
+#   tiers 2-9 taker rates: SUPPLIED BY THE USER on 2026-11-09 as the current official schedule. The official fee pages
+#     could not be fetched to confirm them. Maker rates for these tiers are not supplied and are not used.
+# Policy: simulated MARKET fills use the TAKER fee. Do not lower fees to create more trades.
+schedule_date: "2026-11-09"
+market_fill_fee_side: taker
+tiers:
+  - {name: tier1, min_30d_volume_usd: 0,        taker: 0.0080, maker: 0.0040, source: "verified (Pro fees page)"}
+  - {name: tier2, min_30d_volume_usd: 2500,     taker: 0.0060, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier3, min_30d_volume_usd: 10000,    taker: 0.0038, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier4, min_30d_volume_usd: 25000,    taker: 0.0035, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier5, min_30d_volume_usd: 50000,    taker: 0.0030, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier6, min_30d_volume_usd: 100000,   taker: 0.0025, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier7, min_30d_volume_usd: 250000,   taker: 0.0022, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier8, min_30d_volume_usd: 500000,   taker: 0.0020, maker: null,   source: "user-supplied, unverified"}
+  - {name: tier9, min_30d_volume_usd: 1000000,  taker: 0.0018, maker: null,   source: "user-supplied, unverified"}

@@ -1,0 +1,15 @@
+# Small server (SQLite, docker-compose.small.yml): the main database is a file in the app's data volume, so the
+# executor mounts that volume and runs with the app's uid (10001), which every database file is created with. Its
+# group stays trading-live (10002): /etc/trading-ai/live remains closed to the app, and the app never mounts the
+# executor's folders. There is no database login on SQLite: the executor has the same rights as the app over the
+# whole data volume (docs/LIVE_RUNBOOK.md, section 3). live.sh adds this file; nothing else uses it.
+services:
+  live:
+    user: "10001:10002"
+    volumes:
+      - appdata:/app/data
+
+volumes:
+  appdata:
+    external: true
+    name: trading-ai_appdata

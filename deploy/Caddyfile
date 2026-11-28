@@ -1,0 +1,16 @@
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+	}
+	reverse_proxy app:8000 {
+		# The app trusts this only from this private proxy; it is set (not appended) so clients cannot forge it.
+		# Wait for the app to start listening (restarts, recreation, reboot) instead of failing with 502.
+		lb_try_duration 30s
+		lb_try_interval 1s
+		header_up X-Real-IP {remote_host}
+	}
+}

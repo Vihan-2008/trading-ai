@@ -1,0 +1,81 @@
+# Non-secret application configuration. Secrets come from environment variables (.env).
+# Risk limits are NOT here — see risk_limits.yaml.
+
+market_data:
+  # Kraken PUBLIC market data only. No account, no API key, no order endpoints.
+  symbols:
+    - { symbol: "BTC/USD", kraken_pair: "XBTUSD" }
+    - { symbol: "ETH/USD", kraken_pair: "ETHUSD" }
+  candle_interval_minutes: 5
+  poll_seconds: 15
+  book_depth: 10
+  stale_after_seconds: 120
+  request_timeout_seconds: 10
+  discovery:
+    enabled: false          # true = run the read-only pair scan hourly (public API calls)
+    quote: "USD"
+    min_quote_volume_24h: 1000000
+    max_spread_pct: 0.005
+    top_n: 25
+
+execution:
+  taker_fee_bps: 26          # simulated fee (0.26%)
+  extra_slippage_bps: 2      # on top of walking the order book
+
+portfolio:
+  starting_cash: 10000.0
+  quote_currency: "USD"
+
+strategy:
+  default_strategy: "trend_following"
+  rebalance_threshold: 0.02  # skip rebalances smaller than 2% of equity
+
+schedule:
+  orchestrator_cycle_seconds: 20
+  risk_loop_seconds: 2
+  snapshot_seconds: 60
+  market_analyst_llm_minutes: 60    # AI review of market regime
+  sentiment_minutes: 120            # AI sentiment check
+  evaluator_minutes: 60
+  evaluator_llm_minutes: 360        # AI written commentary on performance
+  researcher_minutes: 360
+  promotion_check_minutes: 60
+  ops_agent_minutes: 15
+  portfolio_minutes: 5              # read-only exposure check
+  market_scan_minutes: 60           # read-only pair discovery (public API calls)
+
+llm:
+  enabled: true
+  temperature: 0.2
+  timeout_seconds: 60
+  # Free-tier limits change and differ per model. Third-party sources reported ~200k tokens/day
+  # for some Groq models; this was NOT verified against the provider's console. Check it there.
+  daily_token_budget: 150000
+  max_requests_per_day: 250
+  circuit_breaker_failures: 3
+  circuit_breaker_cooldown_seconds: 600
+  cache_ttl_seconds: 300
+  sentiment_max_age_minutes: 180
+
+evaluation:
+  min_history_bars: 600
+  walk_forward_folds: 3
+  min_trades_backtest: 4
+  min_sharpe_improvement: 0.10
+  max_drawdown_tolerance: 1.10
+  shadow_min_hours: 48
+  shadow_min_trades: 3
+  shadow_max_days: 7
+  require_human_approval: true
+  rollback_min_hours: 6
+  rollback_drawdown_pct: 0.05
+  max_challengers: 3
+
+supervisor:
+  check_seconds: 15
+  heartbeat_timeout_seconds: 180
+  max_restarts_per_hour: 10
+  restart_backoff_seconds: 5
+  error_window_minutes: 10
+  error_threshold: 20
+  services: ["marketdata", "risk", "orchestrator", "api"]

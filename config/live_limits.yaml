@@ -1,0 +1,72 @@
+# Real-money limits: TEMPLATE ONLY. Everything here is switched off and every cap is zero, on purpose.
+#
+# The executor never reads this copy. It reads /etc/trading-ai/live/live_limits.yaml on the server, a root-owned
+# file the owner edits by hand (docs/LIVE_RUNBOOK.md). A deploy never changes that file, nothing in src writes it,
+# and tests/test_safety.py keeps this template all-off. Pick amounts you could lose entirely.
+#
+# max_stage: off | shadow | approve | autonomous. This build can run at most "shadow" (record, never send).
+version: 1
+markets:
+  crypto:
+    enabled: false
+    max_stage: "off"
+    adapter: null
+    key_scope_attested: false
+    currency: USD
+    max_allocated: 0
+    max_order_notional: 0
+    max_orders_per_day: 0
+    max_buy_notional_per_day: 0
+    max_deployed: 0
+    max_daily_loss: 0
+    max_total_loss: 0
+    max_consecutive_losses: 0
+    max_collar_bps: 0
+    max_quote_age_s: 0
+    max_price_disagreement_bps: 0
+    max_proposal_age_s: 0
+    max_broker_errors_per_10min: 0
+    stop_loss_pct: 0
+    books: {}
+  us:
+    enabled: false
+    max_stage: "off"
+    adapter: null
+    key_scope_attested: false
+    currency: USD
+    max_allocated: 0
+    max_order_notional: 0
+    max_orders_per_day: 0
+    max_buy_notional_per_day: 0
+    max_deployed: 0
+    max_daily_loss: 0
+    max_total_loss: 0
+    max_consecutive_losses: 0
+    max_collar_bps: 0
+    max_quote_age_s: 0
+    max_price_disagreement_bps: 0
+    max_proposal_age_s: 0
+    max_broker_errors_per_10min: 0
+    stop_loss_pct: 0
+    books: {}
+  in:
+    enabled: false
+    max_stage: "off"
+    adapter: null
+    key_scope_attested: false
+    currency: INR
+    max_allocated: 0
+    max_order_notional: 0
+    max_orders_per_day: 0
+    max_buy_notional_per_day: 0
+    max_deployed: 0
+    max_daily_loss: 0
+    max_total_loss: 0
+    max_consecutive_losses: 0
+    max_collar_bps: 0
+    max_quote_age_s: 0
+    max_price_disagreement_bps: 0
+    max_proposal_age_s: 0
+    max_broker_errors_per_10min: 0
+    stop_loss_pct: 0
+    books: {}

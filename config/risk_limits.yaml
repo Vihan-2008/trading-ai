@@ -1,0 +1,22 @@
+# HARD RISK LIMITS — read only by the risk engine process.
+# AI agents never read or write this file. In Docker it is mounted read-only.
+# Change it by hand and restart the system. The file's SHA-256 is logged at startup
+# and stored with every risk decision.
+
+allowed_symbols: ["BTC/USD", "ETH/USD"]
+
+max_position_pct: 0.25          # max value of one symbol, as a fraction of equity
+max_gross_exposure_pct: 0.50    # max total invested, as a fraction of equity (<= 1: no leverage)
+max_order_notional: 1500.0      # max size of one order, in USD
+min_order_notional: 20.0        # orders smaller than this are skipped (dust)
+max_orders_per_hour: 20
+max_daily_loss_pct: 0.03        # after a 3% UTC-day loss: reduce-only until next day
+max_drawdown_pct: 0.15          # 15% below peak equity: kill switch (manual reset)
+max_price_deviation_pct: 0.03   # quote vs last candle close sanity check
+max_data_age_seconds: 120       # reject orders on stale quotes
+max_spread_pct: 0.005           # reject orders when the spread is wider than 0.5%
+stop_loss_pct: 0.05             # sell the whole position if it is 5% below its average cost
+take_profit_pct: 0.10           # sell the whole position if it is 10% above its average cost
+
+allow_short: false              # must stay false
+allow_leverage: false           # must stay false

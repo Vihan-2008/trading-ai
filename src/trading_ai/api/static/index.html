@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#070b12">
+<title>Paper Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b12'/%3E%3Cpath d='M7 22h4V13H7zM14 25h4V7h-4zM21 19h4v-8h-4z' fill='%235fd0ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+<div class="floor" aria-hidden="true"><i></i></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="#/" aria-label="Paper Desk, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22h4V13H7zM14 25h4V7h-4zM21 19h4v-8h-4z"/></svg>
+      <span>Paper Desk</span>
+    </a>
+    <span class="tag tag-paper tag-lg" title="Practice mode: every purchase and sale in this app is simulated. No exchange or broker account is connected.">PAPER</span>
+    <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+    <div class="status" id="status" aria-label="Is everything all right?" aria-live="polite"></div>
+    <a class="btn btn-ghost btn-icon settings-btn" href="#/settings" aria-label="Settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></svg></a>
+    <button type="button" class="btn btn-ghost btn-sm help-btn" id="help-btn" aria-label="Help: show the short tour">Help</button>
+    <button type="button" class="btn btn-ghost btn-icon theme-btn" id="theme-btn" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="conn" id="conn" role="alert" hidden></div>
+<div class="livebar" id="livebar" hidden></div>
+<main id="main" tabindex="-1">
+  <div class="skeleton" aria-busy="true" aria-label="Loading"><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div></div>
+</main>
+<footer class="foot">
+  <p><strong>Paper trading only:</strong> simulated fills, no real orders, no real money. <strong>No profit is guaranteed:</strong> past simulated results do not predict future returns, and real trading can lose money. Test with paper money first. Nothing here is financial advice.</p>
+  <p>Prices: Kraken public market data · NSE daily bhavcopy · ECB reference rates via Frankfurter · Tiingo (US stocks, when a key is set).
+  Shadow research pipeline (trade opening disabled) news Source: GDELT Project (gdeltproject.org) <a href="https://www.gdeltproject.org/" rel="noopener noreferrer nofollow" target="_blank">gdeltproject.org</a>.</p>
+</footer>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

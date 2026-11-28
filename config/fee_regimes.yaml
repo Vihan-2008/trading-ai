@@ -1,0 +1,13 @@
+# Dated fee regimes for PAPER results. Compare paper results only within the same regime.
+# Simulated fills before a change used the old fee, so before/after P&L is not comparable without this marker.
+regimes:
+  - name: stale-26bps
+    taker_bps: 26
+    effective_from: "unknown (all paper fills before Phase A completes)"
+    effective_to: "2026-11-09T20:30:07Z"
+    note: "Stale fee (0.26%). Superseded by Kraken Tier 1 taker 0.80%."
+  - name: tier1-taker-80bps
+    taker_bps: 80
+    effective_from: "2026-11-09T20:30:07Z"   # app container start on the server (commit 21c55b3); effective
+    effective_to: null
+    note: "Kraken Tier 1 taker 0.80% (Kraken Pro fees page, verified). Applies to paper market fills from Phase A."

@@ -1,0 +1,183 @@
+# Non-secret application configuration. Secrets come from environment variables (.env).
+# Risk limits are NOT here — see risk_limits.yaml.
+
+market_data:
+  # Kraken PUBLIC market data only. No account, no API key, no order endpoints.
+  symbols:
+    - { symbol: "BTC/USD", kraken_pair: "XBTUSD" }
+    - { symbol: "ETH/USD", kraken_pair: "ETHUSD" }
+  candle_interval_minutes: 5
+  poll_seconds: 15
+  book_depth: 10
+  stale_after_seconds: 120
+  request_timeout_seconds: 10
+  discovery:
+    enabled: false          # true = run the read-only pair scan hourly (public API calls)
+    quote: "USD"
+    min_quote_volume_24h: 1000000
+    max_spread_pct: 0.005
+    top_n: 25
+
+execution:
+  taker_fee_bps: 80          # simulated taker fee 0.80% = Kraken Tier 1 taker (Pro fees page). Was 26 (stale). See config/kraken_fee_schedule.yaml
+  extra_slippage_bps: 2      # on top of walking the order book
+
+portfolio:
+  starting_cash: 10000.0
+  quote_currency: "USD"
+
+strategy:
+  default_strategy: "trend_following"
+  rebalance_threshold: 0.02  # skip rebalances smaller than 2% of equity
+
+schedule:
+  orchestrator_cycle_seconds: 20
+  risk_loop_seconds: 2
+  snapshot_seconds: 60
+  market_analyst_llm_minutes: 60    # AI review of market regime
+  sentiment_minutes: 120            # AI sentiment check
+  evaluator_minutes: 60
+  evaluator_llm_minutes: 360        # AI written commentary on performance
+  researcher_minutes: 360
+  promotion_check_minutes: 60
+  ops_agent_minutes: 15
+  portfolio_minutes: 5              # read-only exposure check
+  market_scan_minutes: 60           # read-only pair discovery (public API calls)
+
+llm:
+  enabled: true
+  temperature: 0.2
+  timeout_seconds: 60
+  # Free-tier limits change and differ per model. Third-party sources reported ~200k tokens/day
+  # for some Groq models; this was NOT verified against the provider's console. Check it there.
+  daily_token_budget: 150000
+  max_requests_per_day: 250
+  circuit_breaker_failures: 3
+  circuit_breaker_cooldown_seconds: 600
+  cache_ttl_seconds: 300
+  sentiment_max_age_minutes: 180
+
+evaluation:
+  min_history_bars: 600
+  walk_forward_folds: 3
+  min_trades_backtest: 4
+  min_sharpe_improvement: 0.10
+  max_drawdown_tolerance: 1.10
+  shadow_min_hours: 48
+  shadow_min_trades: 3
+  shadow_max_days: 7
+  require_human_approval: true
+  rollback_min_hours: 6
+  rollback_drawdown_pct: 0.05
+  max_challengers: 3
+
+supervisor:
+  check_seconds: 15
+  heartbeat_timeout_seconds: 180
+  max_restarts_per_hour: 10
+  restart_backoff_seconds: 5
+  error_window_minutes: 10
+  error_threshold: 20
+  services: ["marketdata", "risk", "orchestrator", "api", "stocks", "smartmoney", "research"]
+
+# Stage 3 shadow pipeline. Disabled by default. Shadow only: no trades, no writes to trading_ai.db.
+pipeline:
+  enabled: false
+  gdelt_enabled: false
+  alpha_candidate_reserve: 5
+  cycle_seconds: 1200        # 114 requests/cycle at 0.25/s = ~456 s; 72 cycles/day stays under the 10,000/day cap
+  universe_refresh_hours: 24
+  max_scan_symbols: 40       # caps OHLC+depth fetches only (2 requests each); ticker batches cover every eligible market
+  candle_interval_min: 5
+  memory_floor_mb: 150
+  learning_enabled: false
+  weekly_summary_days: 7
+  assumed_taker_fee: 0.008
+  # Daily AI ceilings, enforced before each call (design R12). Delayed-news measurement 2026-11-10.
+  groq_reviews_per_day: 40        # STRATEGIST: ~264 tokens, 1 request each
+  groq_triage_per_day: 12         # NEWS triage: ~872 tokens (10 headlines) to ~1,750 (20), 1 request each
+  gemini_requests_per_day: 60     # SKEPTIC: ~1,000 tokens, 1 request each; free tier, billing off
+  gemini_daily_token_budget: 100000
+
+# ---- v2: six-role desk (xAI Grok, official Responses API). Runtime settings, independent of any
+# model used to develop this app. Prices: docs.x.ai/developers/pricing (checked 2026-11-13).
+desk:
+  enabled: true
+  provider: "grok_bot"              # grok_bot = your Grok Bot routine (plan usage, no API key); xai_api = paid API
+  # Grok Bot runs share your plan's usage with your own Grok work.
+  grok_bot_max_reviews_per_day: 24    # routine runs per day (one run can review several waiting decisions)
+  grok_bot_max_reviews_per_week: null # routine runs per week; null = no weekly limit
+  grok_bot_batch_minutes: 30        # at most one run per 30 minutes
+  grok_bot_review_investing: true   # Grok Bot reviews scheduled purchases (~1 run per investing book per week)
+  grok_bot_opportunity_pct: 0.05    # the Bot may add "opportunity" buys of assets in your list: max 5% of the book per review
+  grok_bot_min_horizon_days: 30     # ... only with a sourced thesis over at least 30 days that beats 3x round-trip costs
+  grok_bot_only_when_rules_act: true  # no run when the rules already say "skip" (the Bot could only skip anyway)
+  grok_bot_deadline_trading_minutes: 20
+  grok_bot_deadline_investing_minutes: 360
+  base_url: "https://api.x.ai/v1"
+  roles:                      # effort: low | medium | high | xhigh (grok-4.7 default is high)
+    scout:      { model: "grok-4.7", effort: "low",    max_output_tokens: 1200, timeout_seconds: 40 }
+    news:       { model: "grok-4.7", effort: "low",    escalation_effort: "medium", max_output_tokens: 2500, timeout_seconds: 90 }
+    chart:      { model: "grok-4.7", effort: "medium", max_output_tokens: 3000, timeout_seconds: 60 }
+    strategist: { model: "grok-4.7", effort: "medium", max_output_tokens: 3000, timeout_seconds: 60 }
+    skeptic:    { model: "grok-4.7", effort: "medium", escalation_effort: "high", max_output_tokens: 4000, timeout_seconds: 60 }
+    lead:       { model: "grok-4.7", effort: "medium", escalation_effort: "high", max_output_tokens: 4000, timeout_seconds: 90 }
+  prices:
+    grok-4.7: { input_per_m: 2.0, cached_input_per_m: 0.5, output_per_m: 6.0 }
+  web_search_per_call_usd: 0.005    # $5 per 1,000 web_search calls
+  per_decision_usd: 0.30            # spend caps (USD), enforced before every call incl. retries
+  daily_usd: 3.0
+  monthly_usd: 40.0
+  attempts_per_call: 2
+  news_fresh_minutes_trading: 120   # cached news is reused until it expires (no new search)
+  news_fresh_minutes_investing: 1440
+  max_consecutive_losses: 4         # trading circuit breaker, then cool down
+  loss_cooldown_hours: 24
+  backup_provider: ""               # "groq" or "gemini" (uses LLM_PROVIDER/LLM_API_KEY); never searches
+  scan_seconds: 30
+
+markets:
+  crypto_universe_refresh_hours: 24
+  crypto_max_tracked: 60
+  us_enabled: true                  # needs TIINGO_API_KEY
+  us_poll_seconds: 90
+  us_max_symbols: 30
+  # Candidates for automatic US books (daily history only, 1 Tiingo request each per day; max 40)
+  us_universe: ["US:SPY", "US:IVV", "US:VOO", "US:VTI", "US:QQQ", "US:IWM", "US:DIA", "US:EFA", "US:EEM",
+                "US:TLT", "US:IEF", "US:GLD", "US:XLF", "US:XLV", "US:XLE",
+                "US:AAPL", "US:MSFT", "US:NVDA", "US:AMZN", "US:GOOGL", "US:META", "US:AVGO", "US:TSLA",
+                "US:JPM", "US:LLY", "US:V", "US:XOM", "US:UNH", "US:COST", "US:WMT"]
+  in_enabled: true                 # NSE bhavcopy, no key, end of day only
+  in_fetch_hour_ist: 19
+  fx_enabled: true                  # USD/INR reference rate (ECB via Frankfurter), no key
+  reporting_currency: "USD"
+
+# Tips from public disclosures (added 2026-11-21, owner request): US House members' stock trades
+# (STOCK Act reports, no key) and big institutions' quarterly 13F holdings (SEC EDGAR; needs
+# SEC_USER_AGENT = your name and email, entered with deploy\set-secrets.ps1). Both arrive weeks
+# late, so they only nudge automatic US picks and inform the desk; hard limits still decide.
+smart_money:
+  enabled: true
+  house_enabled: true
+  house_lookback_days: 120          # reports filed in the last 120 days are read
+  house_refresh_hours: 6
+  house_reports_per_step: 20
+  sec_enabled: true
+  sec_refresh_hours: 24
+  signal_window_days: 90            # disclosures newer than this count toward a tip
+  pick_weight: 0.3                  # a tip moves an automatic pick's score by at most +/-30% (0 = ignore tips)
+  max_extra_candidates: 10          # strongly tipped US symbols added to the candidates (1 Tiingo request/day each)
+  repick_days: 7                    # automatic US books re-pick at most weekly when the tips change
+  institutions:                     # weight = how much its quarter-on-quarter changes count
+    - {cik: 1067983, name: "Berkshire Hathaway", kind: conviction, weight: 2.0}
+    - {cik: 1096343, name: "Markel Group", kind: conviction, weight: 1.5}
+    - {cik: 60086, name: "Loews", kind: conviction, weight: 1.5}
+    - {cik: 1137774, name: "Prudential Financial", kind: insurer, weight: 1.0}
+    - {cik: 899051, name: "Allstate", kind: insurer, weight: 1.0}
+    - {cik: 86312, name: "Travelers", kind: insurer, weight: 1.0}
+    - {cik: 886982, name: "Goldman Sachs", kind: investment_bank, weight: 0.5}
+    - {cik: 895421, name: "Morgan Stanley", kind: investment_bank, weight: 0.5}
+    - {cik: 19617, name: "JPMorgan Chase", kind: bank, weight: 0.5}
+    - {cik: 70858, name: "Bank of America", kind: bank, weight: 0.5}
+    - {cik: 831001, name: "Citigroup", kind: bank, weight: 0.5}
+    - {cik: 72971, name: "Wells Fargo", kind: bank, weight: 0.5}

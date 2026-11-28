@@ -1,0 +1,26 @@
+# Simulated trading costs per market. Paper only: these are applied to simulated fills.
+# Every rate cites where it came from and when it was checked. Re-check before relying on them.
+
+crypto:
+  # Kraken Pro Tier 1 taker 0.80% (see kraken_fee_schedule.yaml); app.yaml execution.taker_fee_bps wins.
+  taker_bps: 80
+  extra_slippage_bps: 2
+
+us:
+  commission_per_order: 0.0        # most US retail brokers: $0 commission for listed stocks/ETFs
+  sec_fee_per_million_sell: 20.60  # SEC Section 31, effective 2026-04-04 (sec.gov fee rate advisory 2026-2), sells only
+  finra_taf_per_share_sell: 0.000195  # UNVERIFIED for late 2026 (SR-FINRA-2026-021 changes TAF Oct-Dec 2026)
+  finra_taf_max_per_trade: 9.79       # UNVERIFIED
+  slippage_bps: 3                  # added on top of the IEX quote; IEX is one venue, not the consolidated NBBO
+  assumed_half_spread_bps: 5       # used only when IEX has a last trade but no two-sided quote
+
+in:                                # NSE cash market, equity DELIVERY (CNC). Checked 2026-11-13.
+  brokerage_pct: 0.0               # many discount brokers charge 0 on delivery; set yours
+  brokerage_max_per_order: 20.0
+  stt_pct: 0.001                   # 0.1% on buy and sell (NSE "SEBI Turnover Fees, STT and Other levies")
+  stamp_duty_buy_pct: 0.00015      # 0.015% buyer only (NSE stamp duty page)
+  exchange_txn_pct: 0.0000307      # Rs 307 per crore incl. IPFT (NSE revision of 1 Mar 2026, secondary source)
+  sebi_fee_pct: 0.000001           # Rs 10 per crore
+  gst_pct: 0.18                    # on brokerage + exchange + SEBI + DP charges (not on STT/stamp)
+  dp_charge_per_sell: 15.93        # depository charge per scrip per sell day; varies by broker
+  slippage_bps: 5                  # on top of the official closing price (post-close session)

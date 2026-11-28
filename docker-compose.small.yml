@@ -1,0 +1,42 @@
+# Small-server mode (about 1 GB RAM, e.g. Oracle Always Free E2.1.Micro).
+# Same app and dashboard, but SQLite instead of PostgreSQL to save memory.
+# remote-deploy.sh selects this automatically (COMPOSE_FILE in .env) on servers under 2 GB.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRADING_MODE: paper
+      DATABASE_URL: sqlite+aiosqlite:////app/data/trading_ai.db
+      API_HOST: 0.0.0.0
+      MALLOC_ARENA_MAX: "2"            # keeps Python's memory use down on small machines
+    volumes:
+      - ./config:/app/config:ro        # risk limits are read-only inside the container
+      - appdata:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 700m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  web:
+    image: caddy:2@sha256:ce773ec7a742ce15ee6bf2bb5f65882b9e2a4487b10733e6f1484f86e6b5d8bc
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+
+volumes:
+  appdata:
+  caddy_data:
+  caddy_config:

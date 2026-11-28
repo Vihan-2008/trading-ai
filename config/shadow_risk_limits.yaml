@@ -1,0 +1,16 @@
+# SHADOW-ONLY risk configuration for the Stage 3 pipeline. Read by trading_ai.pipeline.shadow_limits.
+# Based on proposals/risk_limits_stage3.diff. It does NOT change config/risk_limits.yaml, which stays the live limits.
+# Empty allowed_symbols means every eligible Kraken USD pair. Values are shadow evaluation settings, not live approval.
+
+allowed_symbols: []             # [] = all eligible coins (shadow evaluates the whole universe)
+max_position_pct: 0.25          # majors (BTC/USD, ETH/USD)
+max_position_other_pct: 0.05    # other coins
+max_gross_exposure_pct: 0.50    # never above 0.50 (Caps refuses more)
+max_sector_pct: 0.20            # unknown-sector positions share this bucket
+max_cluster_pct: 0.20
+max_open_positions: 10
+max_new_entries_per_day: 5
+max_risk_per_trade_pct: 0.005   # approved ceiling 0.5%
+max_order_notional: 1500.0
+min_order_notional: 20.0
+depth_share: 0.10               # share of top-10 book depth one order may use
