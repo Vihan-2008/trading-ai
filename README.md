@@ -112,6 +112,14 @@ Open http://127.0.0.1:8000 for the dashboard.
 | `trading-ai kill-switch resume-trading` | Clear a supervisor pause manually |
 | `trading-ai backtest --strategy trend_following --param fast_ema=10` | Backtest on stored candles |
 | `trading-ai service <name>` | Run one service in the foreground (debugging) |
+| `trading-ai jarvis-token new` / `revoke` / `status` | The read-only token for the JARVIS desktop app's status feed (human only) |
+
+### Connect it to JARVIS (optional)
+The [JARVIS desktop app](https://github.com/Vihan-2008/jarvis) can show this app's paper figures in a read-only panel.
+On the computer or server that runs this app, run `trading-ai jarvis-token new`. The token is shown once, and only its
+hash is kept. Then, in JARVIS, type `/trading` and paste the token together with this dashboard's `https://` address.
+The token reads `GET /api/jarvis/v1/status` and nothing else. It never unlocks the dashboard or any route that changes
+something. `trading-ai jarvis-token revoke` turns it off. With no token made, the feed refuses every call.
 
 ### Tests
 ```bash
